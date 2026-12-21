@@ -5,13 +5,14 @@
 An [MCP](https://modelcontextprotocol.io) server, `iar-cspy-mcp`, that exposes
 the IAR C-SPY debugger, and the Embedded Workbench project and option
 services, to AI assistants (Claude Code, Claude Desktop, VS Code Copilot, ...)
-as tools. It drives the backend over its Thrift interfaces, on a simulator or
+as tools. It drives the ide or headless tools, on a simulator or
 real hardware.
 
-The server is a thin layer over the [`iar-cspy`](https://github.com/iarsystems/cspy-py)
-Python API: each tool parses its arguments, calls the API, and returns plain
-JSON. For scripts and pytest hardware-in-the-loop tests, use that API
+The server builds on [`iar-cspy`](https://github.com/iarsystems/cspy-py)
+Python API. For scripts and pytest hardware-in-the-loop tests, use that API
 directly.
+
+Normally your MCP client starts the server for you; see below.
 
 Licensed under the [MIT License](LICENSE).
 
@@ -27,14 +28,13 @@ iar-cspy-mcp --iar-path /opt/iar/ewarm       # or: python -m iar_cspy_mcp
 
 ### Releases and versions
 
-Releases are git tags (`v0.2.0`, ...) with a GitHub Release at
-<https://github.com/iarsystems/cspy-mcp/releases>. Each release has the wheel
+Find releases at <https://github.com/iarsystems/cspy-mcp/releases>. Each release has the wheel
 and sdist, a CycloneDX SBOM, a lock file of the exact dependencies it was
 built against, and `SHA256SUMS`.
 
 ```sh
 # A tagged release
-pip install "iar-cspy-mcp @ git+https://github.com/iarsystems/cspy-mcp@v0.2.0"
+pip install "iar-cspy-mcp @ git+https://github.com/iarsystems/cspy-mcp@v0.2.1"
 
 # Reproduce that release exactly (download the .lock.txt from the release page)
 pip install -c iar-cspy-mcp-0.2.0-requirements.lock.txt \
@@ -44,13 +44,11 @@ pip install -c iar-cspy-mcp-0.2.0-requirements.lock.txt \
 pip install --upgrade "iar-cspy-mcp @ git+https://github.com/iarsystems/cspy-mcp"
 ```
 
-The version comes from the git tags: a release installs as `0.2.0`, and a
-build from a later commit as `0.2.1.devN+g<hash>`, so `pip list` (or
+The version comes from the git tags: a release installs as `0.2.1`, and a
+build from a later commit as `0.2.2.devN+g<hash>`, so `pip list` (or
 `iar-cspy-mcp`'s `__version__`) tells you which build you have. `@<branch or
 commit>` also works after the URL. `iar-cspy` is pulled from the head of its
 repository unless the lock file is used.
-
-Normally your MCP client starts the server for you; see below.
 
 ## Add it to your MCP client
 
