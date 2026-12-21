@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 
 import anyio
@@ -58,7 +59,8 @@ def test_discovery_and_read_only_calls(server, cspy_launch):
 
     assert server.debugger_get_version()
     assert server.debugger_is_online() is True
-    assert isinstance(server.listwindow_list_services("trace"), list)
+    services = server.listwindow_list_services("trace")
+    assert services["ok"] and isinstance(services["data"]["services"], list)
     assert server.debugger_register_snapshot(limit=4)["returned"] == 4
     assert server.debugger_session_status()["data"]["core_states"] == [0]
     assert server.memory_read(0, 0, count=4)["byte_len"] == 4
@@ -87,8 +89,11 @@ def cli_args(config) -> list[str]:
 
 def test_mcp_protocol_over_stdio(cspy_config, cspy_launch):
     """The server as an MCP host runs it: a subprocess speaking MCP on stdio."""
+    # The whole environment, as an MCP host passes its configured env: with env=None
+    # the MCP SDK keeps only a few variables (HOME, PATH, ...), which drops the
+    # license token (IAR_LMS_BEARER_TOKEN) the backend needs.
     params = StdioServerParameters(
-        command=sys.executable, args=["-m", "iar_cspy_mcp", *cli_args(cspy_config)], env=None
+        command=sys.executable, args=["-m", "iar_cspy_mcp", *cli_args(cspy_config)], env=dict(os.environ)
     )
 
     async def run() -> None:
