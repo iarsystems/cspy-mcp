@@ -25,9 +25,31 @@ pip install "iar-cspy-mcp @ git+https://github.com/iarsystems/cspy-mcp"
 iar-cspy-mcp --iar-path /opt/iar/ewarm       # or: python -m iar_cspy_mcp
 ```
 
-To pin a version, add `@<branch, tag or commit>` after the repository URL, for
-example `@v0.2.0`. The version is derived from the git tags, so `pip install
---upgrade` picks up new commits; `pip list` shows which build you have.
+### Releases and versions
+
+Releases are git tags (`v0.2.0`, ...) with a GitHub Release at
+<https://github.com/iarsystems/cspy-mcp/releases>. Each release has the wheel
+and sdist, a CycloneDX SBOM, a lock file of the exact dependencies it was
+built against, and `SHA256SUMS`.
+
+```sh
+# A tagged release
+pip install "iar-cspy-mcp @ git+https://github.com/iarsystems/cspy-mcp@v0.2.0"
+
+# Reproduce that release exactly (download the .lock.txt from the release page)
+pip install -c iar-cspy-mcp-0.2.0-requirements.lock.txt \
+    "iar-cspy-mcp @ git+https://github.com/iarsystems/cspy-mcp@v0.2.1"
+
+# Move to the newest commit on main, or back to a release
+pip install --upgrade "iar-cspy-mcp @ git+https://github.com/iarsystems/cspy-mcp"
+```
+
+The version comes from the git tags: a release installs as `0.2.0`, and a
+build from a later commit as `0.2.1.devN+g<hash>`, so `pip list` (or
+`iar-cspy-mcp`'s `__version__`) tells you which build you have. `@<branch or
+commit>` also works after the URL. `iar-cspy` is pulled from the head of its
+repository unless the lock file is used.
+
 Normally your MCP client starts the server for you; see below.
 
 ## Add it to your MCP client
