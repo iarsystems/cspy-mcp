@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   unit:
     name: Unit tests (Python ${{ matrix.python-version }})
@@ -15,11 +18,11 @@ jobs:
       matrix:
         python-version: ["3.10", "3.11", "3.12"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
           fetch-depth: 0  # setuptools-scm derives the version from tags
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -38,6 +41,30 @@ jobs:
           pip install build
           python -m build --outdir dist .
 
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+
+      - name: Audit the installed dependencies for known vulnerabilities
+        # The server's dependencies as a user gets them, installed in a clean
+        # venv and audited from outside it, so pip-audit's own packages are not
+        # counted. iar-cspy is not on PyPI; it is audited in its own repository.
+        run: |
+          python -m venv audit-env
+          audit-env/bin/pip install --quiet .
+          audit-env/bin/pip freeze | grep -v '^iar-cspy' > audit-requirements.txt
+          pip install --quiet pip-audit
+          pip-audit --progress-spinner off --no-deps --disable-pip -r audit-requirements.txt
+
   live-sim:
     name: Live simulator tests (cxarm)
     runs-on: ubuntu-latest
@@ -50,11 +77,11 @@ jobs:
       IAR_LMS_BEARER_TOKEN: ${{ secrets.IAR_LMS_BEARER_TOKEN }}
       THRIFT_CSPYSERVER_START_TIMEOUT_MS: "60000"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
           fetch-depth: 0  # setuptools-scm derives the version from tags
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: "3.12"
           cache: pip
@@ -64,7 +91,7 @@ jobs:
 
       - name: Cache cxarm toolchain
         id: cache-cxarm
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with:
           path: ~/iar/cxarm
           key: cxarm-${{ env.CXARM_VERSION }}-linux-x86_64-base
@@ -109,7 +136,7 @@ jobs:
 
       - name: Upload CSpyServer2 logs on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: cspyserver2-logs
           path: /tmp/cspyserver2-*.log

@@ -156,6 +156,10 @@ def project_build(
     already in progress) is also reported as ok=False, with a retryable
     PROJECTMANAGER_BUSY error instead of a build output tail.
 
+    A build runs the project's tools, including any pre- and post-build
+    commands in the project file, as the user. Build only projects the user
+    trusts.
+
     Args:
         project_path: .ewp path; empty means the current project.
         config_name: Configuration name; empty means the current one.
