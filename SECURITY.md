@@ -9,11 +9,7 @@ IAR Systems is part of Qt Group. Reports are handled by the Qt Group Product
 Security Incident Response Team (PSIRT) under Qt Group's
 [Coordinated Vulnerability Disclosure Policy](https://www.qt.io/terms-conditions/coordinated-vulnerability-disclosure-policy-2026-09).
 
-Report them privately in either way:
-
-- by email to **psirt@qt.io**, naming `iar-cspy-mcp` in the subject;
-- through GitHub: **Security** tab > **Report a vulnerability**
-  (<https://github.com/iarsystems/cspy-mcp/security/advisories/new>).
+Report them by email to **psirt@qt.io**, naming `iar-cspy-mcp` in the subject.
 
 Please include:
 
