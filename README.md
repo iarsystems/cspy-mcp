@@ -393,7 +393,7 @@ thin: argument parsing and result shaping belong here, behavior belongs in
 (`examples/firmware`), including a full MCP stdio round trip. CI
 (`.github/workflows/ci.yml`) runs the unit tests on Python 3.10-3.12, builds
 the distribution, audits the dependencies, and runs the live tests against the
-public cxarm toolchain; `codeql.yml` runs static analysis.
+public cxarm toolchain. CodeQL code scanning runs through GitHub's default setup.
 
 `python -m mcp_thrift_server`, the server's old name, still works from a
 checkout (with a deprecation notice), so existing MCP client configs keep
