@@ -1,6 +1,5 @@
-# Keeps dependencies and the pinned GitHub Actions current (CRA Annex I Part II:
-# known-vulnerability monitoring). Security updates are raised as soon as an
-# advisory is published, independent of this schedule.
+# Keeps dependencies and the pinned GitHub Actions current. Security updates
+# are raised as soon as an advisory is published, independent of this schedule.
 version: 2
 updates:
   - package-ecosystem: pip

@@ -344,7 +344,9 @@ Whoever can call the tools controls the debugger and the IDE project services:
 target memory and registers, flashing, running the target, project options and
 builds. Treat the MCP client, and the model driving it, as acting for you.
 
-- **Prefer the stdio transport** (the default). It has no network listener.
+- **Prefer the stdio transport** (the default). The server then has no network
+  listener. The IAR backend it starts listens on loopback ports, as it does
+  for the IDE, so this is for single-user machines.
 - **The HTTP transport (`--web`) has no authentication.** It listens on
   `127.0.0.1`, so any local process can call the tools. Never set `MCP_HOST` to
   a non-loopback address without an authenticating proxy in front; the server
