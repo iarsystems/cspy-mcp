@@ -96,6 +96,22 @@ jobs:
           } > sbom-generator.txt
           cat sbom-generator.txt
 
+      - name: Check the SBOM carries a real version
+        # Without tags/history setuptools-scm falls back to 0.0.0+unknown,
+        # which would put a wrong version into the SBOM.
+        run: |
+          python - <<'PY'
+          import json, sys
+          bom = json.load(open("iar-cspy-mcp.cdx.json"))
+          comps = [c for c in bom.get("components", []) if c["name"] == "iar-cspy-mcp"]
+          if len(comps) != 1:
+              sys.exit(f"expected one iar-cspy-mcp component, found {len(comps)}")
+          version = comps[0].get("version", "")
+          print("iar-cspy-mcp", version)
+          if not version or "unknown" in version or version.startswith("0.0.0"):
+              sys.exit(f"SBOM has no real version: {version!r} (missing tags/history?)")
+          PY
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: sbom
