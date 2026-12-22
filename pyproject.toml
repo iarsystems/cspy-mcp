@@ -13,7 +13,7 @@ dependencies = [
     # Not on PyPI: https://github.com/iarsystems/cspy-py
     "iar-cspy @ git+https://github.com/iarsystems/cspy-py.git",
     # The server uses the FastMCP API of the 1.x SDK.
-    "mcp>=1.12.0,<2.0.0",
+    "mcp>=1.12.0,<3.0.0",
 ]
 
 [project.scripts]
