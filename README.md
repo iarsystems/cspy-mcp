@@ -36,10 +36,6 @@ built against, and `SHA256SUMS`.
 # A tagged release
 pip install "iar-cspy-mcp @ git+https://github.com/iarsystems/cspy-mcp@v0.2.1"
 
-# Reproduce that release exactly (download the .lock.txt from the release page)
-pip install -c iar-cspy-mcp-0.2.0-requirements.lock.txt \
-    "iar-cspy-mcp @ git+https://github.com/iarsystems/cspy-mcp@v0.2.1"
-
 # Move to the newest commit on main, or back to a release
 pip install --upgrade "iar-cspy-mcp @ git+https://github.com/iarsystems/cspy-mcp"
 ```
@@ -47,8 +43,9 @@ pip install --upgrade "iar-cspy-mcp @ git+https://github.com/iarsystems/cspy-mcp
 The version comes from the git tags: a release installs as `0.2.1`, and a
 build from a later commit as `0.2.2.devN+g<hash>`, so `pip list` (or
 `iar-cspy-mcp`'s `__version__`) tells you which build you have. `@<branch or
-commit>` also works after the URL. `iar-cspy` is pulled from the head of its
-repository unless the lock file is used.
+commit>` also works after the URL. A tag fixes `iar-cspy-mcp` itself; its
+dependencies, `iar-cspy` included, are resolved when you install. The lock
+file records what the release was built and tested with.
 
 ## Add it to your MCP client
 

@@ -65,6 +65,63 @@ jobs:
           pip install --quiet pip-audit
           pip-audit --progress-spinner off --no-deps --disable-pip -r audit-requirements.txt
 
+  sbom:
+    name: SBOM (CycloneDX)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          fetch-depth: 0  # setuptools-scm derives the version from tags
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate the SBOM from the runtime environment
+        # Only the package and its runtime dependencies are installed: no test
+        # or build tools, so they are not in the SBOM. The generator runs
+        # outside that environment. The same steps run in release.yml.
+        run: |
+          python -m venv sbom-env
+          sbom-env/bin/pip install --quiet .
+          pip install --quiet cyclonedx-bom==9.0.2
+          cyclonedx-py environment sbom-env \
+            --of JSON --sv 1.6 --mc-type library --validate \
+            -o iar-cspy-mcp.cdx.json
+          sbom-env/bin/pip freeze --exclude iar-cspy-mcp > requirements.lock.txt
+          {
+            echo "cyclonedx-bom $(pip show cyclonedx-bom | sed -n 's/^Version: //p')"
+            echo "cyclonedx-python-lib $(pip show cyclonedx-python-lib | sed -n 's/^Version: //p')"
+          } > sbom-generator.txt
+          cat sbom-generator.txt
+
+      - name: Check the SBOM carries a real version
+        # Without tags/history setuptools-scm falls back to 0.0.0+unknown,
+        # which would put a wrong version into the SBOM.
+        run: |
+          python - <<'PY'
+          import json, sys
+          bom = json.load(open("iar-cspy-mcp.cdx.json"))
+          comps = [c for c in bom.get("components", []) if c["name"] == "iar-cspy-mcp"]
+          if len(comps) != 1:
+              sys.exit(f"expected one iar-cspy-mcp component, found {len(comps)}")
+          version = comps[0].get("version", "")
+          print("iar-cspy-mcp", version)
+          if not version or "unknown" in version or version.startswith("0.0.0"):
+              sys.exit(f"SBOM has no real version: {version!r} (missing tags/history?)")
+          PY
+
+      # A snapshot of this commit, not a release SBOM: those come from
+      # release.yml on v* tags and are attached to the GitHub release.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: sbom-snapshot
+          path: |
+            iar-cspy-mcp.cdx.json
+            requirements.lock.txt
+            sbom-generator.txt
+
   live-sim:
     name: Live simulator tests (cxarm)
     runs-on: ubuntu-latest
@@ -72,6 +129,9 @@ jobs:
     timeout-minutes: 25
     env:
       CXARM_VERSION: "10.10.2"
+      # SHA-256 of cxarm-${CXARM_VERSION}-linux-x86_64-base.tar.bz2. Update it
+      # together with CXARM_VERSION.
+      CXARM_SHA256: "b4fe2e43ec6e40e574f15a624e3c41f855cddf1e816ce852b1811bf10353cdb0"
       # Optional: provide an IAR license bearer token as a repository secret
       # if the toolchain requires license checkout in CI.
       IAR_LMS_BEARER_TOKEN: ${{ secrets.IAR_LMS_BEARER_TOKEN }}
@@ -102,6 +162,7 @@ jobs:
           mkdir -p ~/iar/cxarm
           curl -fsSL -o /tmp/cxarm.tar.bz2 \
             "https://github.com/iarsystems/arm/releases/download/${CXARM_VERSION}/cxarm-${CXARM_VERSION}-linux-x86_64-base.tar.bz2"
+          echo "${CXARM_SHA256}  /tmp/cxarm.tar.bz2" | sha256sum --check -
           tar -xjf /tmp/cxarm.tar.bz2 -C ~/iar/cxarm
           rm /tmp/cxarm.tar.bz2
 
