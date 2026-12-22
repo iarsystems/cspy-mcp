@@ -111,6 +111,9 @@ jobs:
     timeout-minutes: 25
     env:
       CXARM_VERSION: "10.10.2"
+      # SHA-256 of cxarm-${CXARM_VERSION}-linux-x86_64-base.tar.bz2. Update it
+      # together with CXARM_VERSION.
+      CXARM_SHA256: "b4fe2e43ec6e40e574f15a624e3c41f855cddf1e816ce852b1811bf10353cdb0"
       # Optional: provide an IAR license bearer token as a repository secret
       # if the toolchain requires license checkout in CI.
       IAR_LMS_BEARER_TOKEN: ${{ secrets.IAR_LMS_BEARER_TOKEN }}
@@ -141,6 +144,7 @@ jobs:
           mkdir -p ~/iar/cxarm
           curl -fsSL -o /tmp/cxarm.tar.bz2 \
             "https://github.com/iarsystems/arm/releases/download/${CXARM_VERSION}/cxarm-${CXARM_VERSION}-linux-x86_64-base.tar.bz2"
+          echo "${CXARM_SHA256}  /tmp/cxarm.tar.bz2" | sha256sum --check -
           tar -xjf /tmp/cxarm.tar.bz2 -C ~/iar/cxarm
           rm /tmp/cxarm.tar.bz2
 
