@@ -336,6 +336,31 @@ managed processes, and hosts the callback services the backend expects from
 a frontend (debug events, terminal I/O, list window notifications, and the
 IDE's dialogs, answered headless).
 
+## Security
+
+Whoever can call the tools controls the debugger and the IDE project services:
+target memory and registers, flashing, running the target, project options and
+builds. Treat the MCP client, and the model driving it, as acting for you.
+
+- **Prefer the stdio transport** (the default). The server then has no network
+  listener. The IAR backend it starts listens on loopback ports, as it does
+  for the IDE, so this is for single-user machines.
+- **The HTTP transport (`--web`) has no authentication.** It listens on
+  `127.0.0.1`, so any local process can call the tools. Never set `MCP_HOST` to
+  a non-loopback address without an authenticating proxy in front; the server
+  warns if you do.
+- **Program and project output is untrusted.** Terminal output, memory, symbols,
+  logs and build messages go to the model and can carry prompt injection. A
+  build runs the project's pre- and post-build commands. Use your client's tool
+  approvals when you work with programs or projects you did not write.
+- **Keep secrets out of the session.** What the tools read is sent to the
+  model's provider. Pass `IAR_LMS_BEARER_TOKEN` through the client's `env`
+  block, never as an argument.
+- Point `--iar-path` only at an IAR installation you trust, and review what an
+  agent does before it runs unattended on real hardware.
+
+Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+
 ## Repository layout
 
 ```
@@ -367,7 +392,8 @@ thin: argument parsing and result shaping belong here, behavior belongs in
 `tests/test_live.py` covers a real backend on the bundled firmware
 (`examples/firmware`), including a full MCP stdio round trip. CI
 (`.github/workflows/ci.yml`) runs the unit tests on Python 3.10-3.12, builds
-the distribution, and runs the live tests against the public cxarm toolchain.
+the distribution, audits the dependencies, and runs the live tests against the
+public cxarm toolchain. CodeQL code scanning runs through GitHub's default setup.
 
 `python -m mcp_thrift_server`, the server's old name, still works from a
 checkout (with a deprecation notice), so existing MCP client configs keep

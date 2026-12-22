@@ -17,11 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: "3.12"
 
@@ -54,6 +54,14 @@ jobs:
           # Exact resolved dependencies (including the iar-cspy commit), to
           # reproduce this release later: pip install -c <this file> <wheel>
           sbom-env/bin/pip freeze --exclude iar-cspy-mcp > "dist/iar-cspy-mcp-${GITHUB_REF_NAME#v}-requirements.lock.txt"
+
+      - name: Audit the released dependencies for known vulnerabilities
+        # The lock file is exactly what this release resolves to. iar-cspy is
+        # not on PyPI; it is audited in its own repository.
+        run: |
+          grep -v '^iar-cspy' "dist/iar-cspy-mcp-${GITHUB_REF_NAME#v}-requirements.lock.txt" > audit-requirements.txt
+          pip install --quiet pip-audit
+          pip-audit --progress-spinner off --no-deps --disable-pip -r audit-requirements.txt
 
       - name: Checksums
         working-directory: dist

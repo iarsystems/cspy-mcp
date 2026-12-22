@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from iar_cspy_mcp.cli import _parse_args, config_from_args
+import pytest
+
+from iar_cspy_mcp.cli import _parse_args, _warn_if_exposed, config_from_args
 
 
 def config(argv, **env):
@@ -50,3 +52,16 @@ def test_web_flags_are_this_servers_own(tmp_path):
 def test_probe_cspyserver2_is_this_servers_own_flag():
     args = _parse_args(["--probe-cspyserver2"])
     assert args.probe_cspyserver2 is True
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "127.0.0.2", "localhost", "::1", "[::1]"])
+def test_no_warning_for_loopback_hosts(host, capsys):
+    _warn_if_exposed(host)
+    assert capsys.readouterr().err == ""
+
+
+@pytest.mark.parametrize("host", ["0.0.0.0", "::", "192.168.1.10", "devbox.example.com"])
+def test_warning_for_hosts_beyond_this_machine(host, capsys):
+    _warn_if_exposed(host)
+    err = capsys.readouterr().err
+    assert f"MCP_HOST={host}" in err and "no authentication" in err

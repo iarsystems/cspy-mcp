@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import logging
 import os
 import signal
@@ -56,6 +57,28 @@ def _enable_rpc_trace() -> None:
     logger.propagate = False
 
 
+def _is_loopback(host: str) -> bool:
+    if host.lower() == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host.strip("[]")).is_loopback
+    except ValueError:  # a host name: it may resolve to anything
+        return False
+
+
+def _warn_if_exposed(host: str) -> None:
+    """Warn when the HTTP transport listens beyond this machine: it has no authentication."""
+    if not _is_loopback(host):
+        print(
+            f"WARNING: MCP_HOST={host} makes the MCP server reachable from the network. It has no "
+            "authentication: anyone who can reach the port controls the debugger and the IDE project "
+            "services. Use 127.0.0.1, or put an authenticating proxy in front of it. "
+            "See Security in the README.",
+            file=sys.stderr,
+            flush=True,
+        )
+
+
 def main(argv: list[str] | None = None) -> None:
     args = _parse_args(argv)
     config = config_from_args(args)
@@ -85,6 +108,8 @@ def main(argv: list[str] | None = None) -> None:
     mount_path = os.getenv("MCP_MOUNT_PATH")
     if transport == "stdio":
         print("MCP server ready (stdio). Waiting for an MCP client connection...", file=sys.stderr, flush=True)
+    else:
+        _warn_if_exposed(mcp.settings.host)
 
     # uvicorn captures SIGTERM, shuts the server down, restores whatever handler
     # was installed beforehand and then re-raises the signal. With the default
